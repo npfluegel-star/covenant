@@ -571,18 +571,94 @@ error is internally consistent and therefore invisible to every downstream test.
 **Fix:** scope the practitioner session to re-derive the three numbers, not only to
 attack the checklist.
 
-## OPEN-10 · Competitive wedge — UNRESOLVED
+## OPEN-10 · Competitive wedge — RESOLVED: WOUNDED (confidence ~0.6)
 
-The petal died on an account spend limit before producing a verdict; the session's
-search budget then ran out. **Do not read the absence of a verdict as survival.**
-One fragment: ION's Endur has a named scripting language (AVS). Nothing was
-established about whether it covers hedge policy, is versioned, is replayable, or
-gates pre-trade.
+Two fetch-only research passes (enterprise TMS; FX-native) reached independent but
+convergent verdicts. **Three parts of the original pitch are falsified and must be
+dropped.**
 
-Cheapest resolution is not desk research — it is the same three practitioner calls:
-*"can your TMS stop a non-compliant trade before execution, or only report the breach
-after?"* Also worth obtaining: the AFP Standardized TMS RFP template, the industry's
-canonical scoring rubric.
+### Falsified — remove from the pitch
+
+**Hedge accounting is fully claimed.** ION: *"ASC 815 (FAS 133) and IAS 39 (IFRS 9)
+requirements... Automates the process of effectiveness testing and documentation...
+hedge designation with defined strategy templates and automated documentation
+generation."* Ripple (GTreasury rebrand, confirmed): *"Hedge Accounting Software That
+Automates ASC 815 Compliance."* Kyriba, Kantox (with Zanders, incl. regression
+effectiveness testing), and Trovata (incl. *"automated OCI release"*) all claim it.
+**Five vendors. This is table stakes, not differentiation — and it means M5 is not a
+headline milestone.** Treat hedge accounting as an integration surface.
+
+**"Incumbents only report breaches after the fact" is false.** Nomentia: *"limit
+checks are executed automatically during deal entry, execution, and processing."*
+
+**"Nobody has a rules engine" will not survive an ION-literate buyer.** Openlink is
+*"Built to support major accounting standards with a flexible, corrective, rules-based
+posting framework."*
+
+### The two closest competitors
+
+**Kantox** — an *executor*, not a *gate*. Rules are client-parameterised
+(*"Combine different types of hedging rules such as volume-based or market-driven"*)
+and drive *"Automated trade execution based on your predefined rules and parameters."*
+But across six product pages there is **zero** evaluate/approve/reject/block
+vocabulary. The engine only emits hedges it generated itself; it never sees a
+human-proposed trade, so it cannot deny one. An engine that only executes in-policy
+hedges is trivially compliant the way a calculator is compliant — nothing adversarial
+is ever presented to it.
+
+**Atlar** — previously unflagged, and the closest thing to a pre-action policy check
+shipping today: *"Upload your treasury policies, or have Atlar generate them from a
+plain-language brief. Agents reference them on every action, escalate anything
+outside, and flag drift before it becomes a breach."* But policy is **prose**, not
+code; enforcement runs through an LLM agent reading that prose, so it is
+**non-deterministic by construction**; it escalates rather than denies; nothing in the
+docs indicates versioning, hashing, tests, or replay; and scope is cash/payments/debt,
+not hedging.
+
+**Best single piece of evidence for the wedge:** Bound — an FX-native automation
+vendor — ships its only "hedging policy" product as a downloadable **12-page Word
+document**.
+
+### What survives (both clusters agreed)
+
+1. **Policy as an executable, testable artifact.** Across ~15 vendors, zero expose a
+   policy DSL, config-as-data, or an authoring/assertion API. Kantox's API is an
+   exposure/trade data pipe; Hedgebook's is deals/accounts/valuations; Trovata's public
+   portal is onboarding and payments; Atlar's input is prose. **Nobody lets you write a
+   test proving the policy does what you think it does.**
+2. **Version-hashing and point-in-time replay.** Not one vendor claims reconstructing a
+   past decision against the policy version in force at that moment. Every audit trail
+   found logs *transactions* or *user actions* — never *policy state*. **Cleanest
+   unclaimed ground.**
+3. **Default-deny on a human-proposed trade.** Universal posture is monitor → route →
+   override; Nomentia names overrides as an expected logged outcome. A gate that fails
+   *closed* when policy is silent or unevaluable is described nowhere.
+4. **Determinism.** The same verdict on the same inputs forever — the specific property
+   an auditor can rely on, and the one Atlar's LLM path cannot provide.
+
+### The reframe
+
+> **Be the gate and the ledger in front of the executor, not a competing executor.**
+>
+> FX vendors encode hedging policy as UI parameters driving their own execution engine,
+> and the newest hand policy to an LLM as prose. Neither produces an artifact you can
+> unit-test, version-hash, or replay — and neither will evaluate a trade *someone else*
+> proposes and return DENY. Ship policy as deterministic, testable, version-hashed code
+> sitting in front of whatever executes: Kantox, a bank portal, or a human on the phone.
+
+### Evidence quality — read before relying on this
+
+All vendor technical documentation sits behind sales gates. **Every "no evidence found"
+above is evidence about marketing pages, not about product capability.** Specifically
+unreached: `developer.kyriba.com` (client-side rendered — the likeliest place a policy
+object would be exposed, and the highest-value unresolved lookup); Kantox's API docs
+(**not public by design** — listed as an implementation-phase deliverable;
+`developers.kantox.com` does not resolve); Coupa (403); FIS (404); Serrala; Panax
+(domain unresolved); Corpay. The `AVS`/Endur scripting fragment could be neither
+confirmed nor refuted.
+
+Three practitioner calls would settle more than another research pass: *"can your TMS
+stop a non-compliant trade before execution, or only report the breach after?"*
 
 ## Ideas banked (not decided)
 
