@@ -484,3 +484,114 @@ a second person, independent of the policy author. (Independent of, and addition
 hard rule that LLM-generated cases enter the corpus only after a human relabels them.)
 
 **Source.** `plan.md` open question 5; `policy-engine-design.md` §9.5, §6A.
+
+---
+
+# Addendum — Pressure test, 2026-07-20
+
+Six adversarial research petals were run against this project's premises *before*
+committing to the build. Four were told to falsify, not evaluate. Findings below
+supersede nothing above on their own — they are inputs to a decision Nick has not
+yet made.
+
+## OPEN-6 · The buyer premise is wounded (confidence 0.74)
+
+**Question:** will a Treasurer/CFO actually value policy-as-code with a replayable
+audit trail?
+
+**Evidence against:**
+- A published TMS RFP (State of Delaware Treasurer, an org operating under a Cash
+  Management Policy Board) mentions "audit trail" exactly once, as a sub-bullet of
+  payment approval. It contains **no** requirement for pre-trade policy limit
+  checking, breach detection, or blocking a non-compliant transaction.
+- The AFP Treasury Benchmarking survey ranks cash management and forecasting at 73%
+  and does not mention compliance, controls, governance, or audit at all.
+- ACT (the buyer's own professional body) assigns treasury *monitoring and
+  reporting* against policy — not enforcement. Reporting is satisfied by a
+  quarterly board pack.
+- No study quantifying the base rate or cost of corporate FX policy breaches could
+  be found. The absence of a findable base rate is itself evidence.
+- **Product critique:** a Treasurer needs to change a counterparty limit the morning
+  a bank is downgraded. Policy-as-code turns a five-minute config change into a
+  release cycle. To them that is a regression.
+
+**Evidence for:** governance appears fifth of five in Deloitte's 2026 treasury
+trends; "governance pressure — PE-backed or pre-IPO" is a named TMS buying trigger.
+Narrow but real, and in that segment the buyer is the sponsor, not the treasurer.
+
+**Implication:** policy-as-code belongs on slide 9 as the reason to trust the
+system, never on slide 1 as the pitch.
+
+## OPEN-7 · The strongest evidence-backed pivot: payment-release control
+
+AFP Payments Fraud: **76%** of US organizations experienced attempted or actual
+payments fraud in 2025; **74%** hit by business email compromise. The remedy is
+literally a blocking gate, and outbound payment screening before instructions reach
+the bank is an established, commercially-sold treasury pattern.
+
+Same architecture. Same default-deny gate, same replayable ledger, same demo beat.
+Aimed at a pain that is measured, near-universal, and admitted — and demo-able with
+synthetic data and no bank integration.
+
+**Not yet decided.** Recorded so the option is not lost.
+
+## OPEN-8 · The career premise is wounded (confidence 0.78)
+
+Every confirmed fintech SE posting gates on customer-facing *years* — Stripe 5+,
+Plaid 7+, Unit 3+, Adyen 5+. An artifact cannot populate that field. Plaid's two
+enterprise SE postings carry no coding requirement at all.
+
+The demo stage scores delivery mechanics, not build quality. Presales hiring screens
+for coachability, resilience, and partnering with account teams, and treats technical
+skill as the teachable part. A nine-week solo build is an anti-signal against those.
+
+Treasury-specific depth addresses ~10–25 vendors; note gtreasury.com now redirects to
+treasury.ripple.com, so that list is shrinking.
+
+**Pivotal unknown:** does a VC background read as customer-facing (pitching,
+diligence calls, board interaction)? No evidence found either way. If it does, the
+years-gate is partly satisfied already. Three conversations with SE hiring managers
+settles it.
+
+## OPEN-9 · The plan is 13 weeks, not 8 (confidence 0.74)
+
+- M0 is 2.5–3 weeks, not 1 — the brief's own reading list spans 14 days.
+- M4 is 3+ weeks: a tokenizer, Pratt parser, typechecker, Kleene interpreter,
+  three-layer coverage proof and an eval harness is a compiler plus a verification
+  harness.
+- Solo parallelism is illusory; the 8-week figure banks savings one person cannot
+  realize.
+- **Most likely death:** weeks 4–6. M0 slips or is shallowly self-certified —
+  it produces no code and its exit gate is self-graded — and eats M4.
+
+**Hollow-correctness risk, unaddressed by the current plan:** nothing requires
+*independent re-derivation of the fixture numbers*. Computing them before the code
+prevents back-fitting but not a wrong-from-the-start fixture. A systematic convention
+error is internally consistent and therefore invisible to every downstream test.
+**Fix:** scope the practitioner session to re-derive the three numbers, not only to
+attack the checklist.
+
+## OPEN-10 · Competitive wedge — UNRESOLVED
+
+The petal died on an account spend limit before producing a verdict; the session's
+search budget then ran out. **Do not read the absence of a verdict as survival.**
+One fragment: ION's Endur has a named scripting language (AVS). Nothing was
+established about whether it covers hedge policy, is versioned, is replayable, or
+gates pre-trade.
+
+Cheapest resolution is not desk research — it is the same three practitioner calls:
+*"can your TMS stop a non-compliant trade before execution, or only report the breach
+after?"* Also worth obtaining: the AFP Standardized TMS RFP template, the industry's
+canonical scoring rubric.
+
+## Ideas banked (not decided)
+
+- Add one **non-FX instrument** (payment approval) via the existing `Instrument`
+  protocol — 2–4 days after M4, off the critical path. Cashes the check ADR-002
+  wrote and answers "this only works for FX" with running code.
+- Extract `policy/` + `ledger/` as a **domain-agnostic installable package** with FX
+  as the reference implementation.
+- Write the **meta-narrative**: Keel, Quorum, and Covenant are the same architecture
+  independently re-derived in three domains.
+- Pre-define a **2-week floor** as an ADR before schedule pressure forces an
+  improvised cut.
