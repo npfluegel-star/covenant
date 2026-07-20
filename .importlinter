@@ -1,0 +1,110 @@
+; Covenant architecture contracts.
+;
+; This file is load-bearing. It is the *mechanical* guarantee behind two claims the
+; product makes: the LLM is never in the evaluation path, and the engine never reads
+; a wall clock. Do not relax a contract to make a build pass — change the code.
+;
+; Run with:  make lint   (or: lint-imports)
+
+[importlinter]
+root_packages =
+    covenant
+; Required so third-party/stdlib modules (anthropic, openai, time) appear in the
+; import graph and can be named as forbidden modules.
+include_external_packages = True
+
+
+; ---------------------------------------------------------------------------
+; 1. The LLM is never in the evaluation path.
+;
+;    covenant/compiler/ is the ONLY place an LLM lives. The three modules that
+;    decide, record, and describe risk may not reach it, directly or indirectly.
+;    See docs/policy-engine-design.md §"Hard CI rule".
+;
+;    NOTE: import-linter hard-fails the WHOLE run ("Module 'X' does not exist")
+;    before checking any violation if a source module here has not landed yet.
+;    If that happens mid-build, add the module — never remove it from this list
+;    to get green.
+; ---------------------------------------------------------------------------
+[importlinter:contract:llm-not-in-evaluation-path]
+name = LLM is never in the evaluation path
+type = forbidden
+source_modules =
+    covenant.policy
+    covenant.ledger
+    covenant.instruments
+forbidden_modules =
+    anthropic
+    openai
+    covenant.compiler
+allow_indirect_imports = False
+
+
+; ---------------------------------------------------------------------------
+; 2. The engine reads no wall clock.
+;
+;    Determinism requirement from §5 ("Replay"): every timestamp is *injected*
+;    (Decision.as_of), never read inside policy/. `time` is banned outright here.
+;
+;    NOTE: `datetime` itself cannot be banned — policy/decision.py legitimately
+;    needs the type. The dangerous surface is the CALLS (datetime.now,
+;    datetime.utcnow, date.today, time.time), which import-linter cannot see
+;    because they are attribute accesses, not imports. `make lint` runs
+;    scripts/check_wallclock.py — an AST checker that resolves import and
+;    assignment aliases — over covenant/policy for exactly those call sites, and
+;    bans __import__/importlib.import_module/eval/exec there outright. (It
+;    replaced a regex that every renamed call, e.g. `from datetime import
+;    datetime as _d; _d.now()`, walked straight through.)
+;    Both halves are required; neither alone is sufficient.
+; ---------------------------------------------------------------------------
+[importlinter:contract:policy-reads-no-wall-clock]
+name = The policy engine reads no wall clock
+type = forbidden
+source_modules =
+    covenant.policy
+forbidden_modules =
+    time
+allow_indirect_imports = False
+
+
+; ---------------------------------------------------------------------------
+; 3. Layered architecture.
+;
+;    Higher layers may import lower ones; never the reverse.
+;
+;    The instrument seam (§7) is the subtle part and is encoded literally:
+;    the engine "must not know FX forwards exist. It knows facts, dimensions,
+;    and normalized risk." So `covenant.instruments.base` — the Instrument
+;    Protocol, registry and RiskVector — sits BELOW covenant.policy and may be
+;    imported by it, while every CONCRETE instrument sits ABOVE policy and is
+;    unreachable from it. Adding FX swaps therefore costs zero changes to
+;    gate.py, dsl/*, coverage.py, ledger/*.
+;
+;    `covenant.types` is the FOUNDATION layer: the vocabulary both sides speak
+;    (`MISSING`, the fact type system, `FactSchema`, `Fact`, `FactBundle`). An
+;    instrument RETURNS a `FactSchema` and a `FactBundle`; the engine READS them.
+;    That is a genuine bidirectional TYPE dependency between `instruments.base`
+;    and `policy.facts`, and the only honest resolution is to lift the shared
+;    types out from under BOTH — adding a lower layer, never removing an edge.
+;    `covenant.types` imports nothing else from `covenant`, so it cannot become
+;    a back door: everything above it stays constrained exactly as before.
+;
+;    Layers are marked optional (parentheses) so the contract holds during the
+;    build-out, before every module exists.
+; ---------------------------------------------------------------------------
+[importlinter:contract:covenant-layers]
+name = Covenant architectural layers
+type = layers
+layers =
+    (covenant.api)
+    (covenant.eval)
+    (covenant.compiler)
+    (covenant.propose)
+    (covenant.instruments.fx_forward)
+    (covenant.ledger)
+    (covenant.policy)
+    (covenant.instruments.base)
+    (covenant.exposure)
+    (covenant.ingest)
+    (covenant.market)
+    (covenant.types)
