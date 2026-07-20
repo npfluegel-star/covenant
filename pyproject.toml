@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "covenant"
+version = "0.1.0"
+description = "An FX hedging control plane: policy-as-code, default-deny gate, replayable audit ledger."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+dependencies = [
+    "pyyaml>=6.0",
+    "cryptography>=42.0",   # Ed25519 bundle signing
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "hypothesis>=6.100",    # metamorphic properties
+    "import-linter>=2.0",   # the mechanical LLM-exclusion contracts
+    "mypy>=1.10",
+]
+
+# Flat layout: the `covenant` package lives at the repo root.
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["covenant*"]
+
+[tool.pytest.ini_options]
+# Deliberately minimal — repo convention is pytest defaults.
+testpaths = ["tests"]
+
+[tool.mypy]
+# Strict is load-bearing: the gate returns a sealed Approved | NeedsApproval | Blocked
+# union, and a `match` missing the Blocked arm must be a type error.
+python_version = "3.11"
+files = ["covenant"]
+strict = true
+warn_unreachable = true
+warn_no_return = true
+disallow_any_unimported = true
+implicit_reexport = false
+show_error_codes = true
+pretty = true
+
+[[tool.mypy.overrides]]
+module = ["yaml", "yaml.*"]
+ignore_missing_imports = true
